@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a2540">
+<title>Kennistoets</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/hanken-grotesk-latin-300-normal.woff2) format('woff2')}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/hanken-grotesk-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/hanken-grotesk-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/hanken-grotesk-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/hanken-grotesk-latin-700-normal.woff2) format('woff2')}
+/* VOICE   rustig studiegereedschap: korte zinnen, eerlijke feedback, niets dat afleidt
+   IDEA    een examen-antwoordblad: elke optie is een bolletje dat je inkleurt
+   PICTURE de toets zelf; thuis de vakstroken met hun beheersingsmeter, na afloop de scorering
+   COLOUR+TYPE diepzee-grond in beide thema's, hemelsblauw = juist en voortgang, signaalroze = fout en dringend; Hanken Grotesk 300 groot + Hanken Grotesk
+   LAYOUT  één gsm-kolom; stroken op één as, het eerstvolgende examen het hoogst; vaste actiebalk onderaan */
+:root{color-scheme:light dark;
+--sea:#0a2540;--on:#fff;--onm:#a9c6e4;--sky:#8fd3ff;--pink:#ff5c8a;
+--card:light-dark(#fff,#13385f);--card2:light-dark(#eef4fa,#0d2c4e);
+--ink:light-dark(#0a2540,#eef6ff);--mute:light-dark(#4b6380,#a7c0da);--line:light-dark(#d7e2ed,#2a5682);
+--ok:light-dark(#0f6aa3,#8fd3ff);--okbg:light-dark(#e3f3ff,rgba(143,211,255,.13));
+--bad:light-dark(#c91f52,#ff86a8);--badbg:light-dark(#ffe7ef,rgba(255,92,138,.15))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-bottom:110px}
+body{margin:0;background:var(--sea);color:var(--on);font:16px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.app{max-width:620px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.pad{padding-inline:max(18px,4vw)}
+h1{font-weight:300;font-size:clamp(38px,11vw,52px);line-height:1.05;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h3{font-size:17px;font-weight:600;margin:20px 0 8px}
+.top{padding:30px max(18px,4vw) 20px}
+.sub{margin:8px 0 0;color:var(--onm)}
+.list{display:grid;gap:12px;padding:0 max(18px,4vw) 20px}
+.strip{display:grid;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:0;border-radius:20px;padding:18px;cursor:pointer;box-shadow:0 14px 30px -14px rgba(0,0,0,.5)}
+.strip.soon{cursor:auto;opacity:.75}
+.strip.feat{padding:22px 20px 20px;gap:14px;cursor:auto}
+.kick{display:block;margin:0;font-size:14px;font-weight:600;color:var(--ok)}
+.h2{display:block;margin:0;font-size:21px;font-weight:600;line-height:1.2;text-wrap:balance}
+.feat .h2{font-size:clamp(30px,8.5vw,40px);font-weight:300;line-height:1.05}
+.meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;color:var(--mute);font-size:14px}
+.chip{display:inline-flex;align-items:center;border-radius:99px;padding:4px 10px;background:var(--card2);color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap}
+.chip.hot{background:var(--pink);color:#0a2540}
+.meter{display:flex;height:8px;border-radius:99px;background:var(--card2);overflow:hidden}
+.meter i{height:100%;background:var(--ok)}
+.meter i+i{background:color-mix(in srgb,var(--ok) 24%,transparent)}
+.mline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:14px;color:var(--mute)}
+.mline b{color:var(--ink);font-weight:600}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.feat .acts{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.feat .btn{padding:0 10px;font-size:16px}
+.btn{appearance:none;border:0;border-radius:14px;min-height:52px;padding:0 16px;font-weight:600;font-size:17px;line-height:1.1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.btn.pri{background:var(--sky);color:#0a2540}
+.btn.sec{background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn.dng{background:var(--bad);color:var(--card)}
+.btn:disabled{opacity:.4;cursor:default}
+.link{appearance:none;background:none;border:0;padding:10px 0;min-height:44px;color:var(--ok);font-weight:600;font-size:15px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;text-align:left}
+.gl{color:var(--sky)}
+.foot{padding:6px max(18px,4vw) 34px;color:var(--onm);font-size:14px}
+.foot p{margin:0 0 8px;max-width:60ch}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--onm);margin-right:8px}
+.dot.on{background:var(--sky)}
+.center{text-align:center}
+/* vak */
+.nav{padding:8px max(8px,3vw) 0}
+.back{appearance:none;border:0;background:none;color:var(--sky);font-weight:600;min-height:44px;padding:0 10px 0 4px;cursor:pointer;display:inline-flex;align-items:center;gap:2px}
+.hero{padding:6px max(18px,4vw) 22px}
+.hero h1{font-size:clamp(32px,9vw,46px)}
+.hero .meta{color:var(--onm);margin-top:12px}
+.hero .chip{background:rgba(255,255,255,.12);color:var(--on)}
+.hero .chip.hot{background:var(--pink);color:#0a2540}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.stats div{border-top:1px solid rgba(255,255,255,.2);padding-top:8px}
+.stats b{display:block;font-size:32px;font-weight:300;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{color:var(--onm);font-size:14px}
+.panel{flex:1;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding:16px max(18px,4vw) 6px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sh h3{margin:0}
+.ch{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px 12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0;color:var(--ink);cursor:pointer}
+.ch:last-child{border-bottom:0}
+.box{width:22px;height:22px;border-radius:7px;border:2px solid var(--mute);display:grid;place-items:center;color:transparent}
+.box svg{width:15px;height:15px}
+.ch[aria-pressed=true] .box{background:var(--ok);border-color:var(--ok);color:var(--card)}
+.cn{line-height:1.3}
+.cc{font-size:14px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ch .meter{grid-column:2/4;height:5px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--card2);border-radius:14px;padding:4px}
+.seg button{appearance:none;border:0;border-radius:10px;background:none;min-height:44px;padding:4px 6px;font-size:15px;font-weight:600;color:var(--mute);cursor:pointer;line-height:1.15}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.seg button:disabled{opacity:.4;cursor:default}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.bar{position:sticky;bottom:0;display:flex;gap:10px;padding:14px max(18px,4vw) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--sea) 70%,rgba(10,37,64,0));z-index:2}
+.bar.onc{background:linear-gradient(to top,var(--card) 70%,color-mix(in srgb,var(--card) 0%,transparent))}
+.bar .btn{flex:1}
+/* toets */
+.qtop{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:6px;padding:8px max(14px,3vw) 8px max(6px,2vw)}
+.x{appearance:none;border:0;background:none;color:var(--on);width:44px;height:44px;border-radius:12px;cursor:pointer;display:grid;place-items:center}
+.qc{color:var(--onm);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qn{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog{height:4px;background:rgba(255,255,255,.13);margin-inline:max(18px,4vw);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--sky)}
+.qbody{flex:1;padding-top:22px;padding-bottom:10px}
+.chl{margin:0 0 8px;color:var(--sky);font-size:14px;font-weight:600}
+.qq{margin:0;font-size:clamp(20px,5.4vw,24px);font-weight:500;line-height:1.35;white-space:pre-line;text-wrap:pretty}
+code{font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;font-size:.88em;background:rgba(143,211,255,.15);padding:.1em .35em;border-radius:6px;overflow-wrap:anywhere}
+.opt code,.fb code,.card code{background:var(--card2)}
+pre.code{margin:16px 0 0;background:#061a30;color:#d3eaff;border-radius:14px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;tab-size:2}
+pre.code code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+.hint{margin:14px 0 0;color:var(--onm);font-size:15px}
+.opts{display:grid;gap:10px;margin-top:20px}
+.opt{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid transparent;border-radius:16px;padding:11px 14px 11px 11px;font-size:16.5px;line-height:1.4;cursor:pointer;min-height:58px}
+.bub{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--mute)}
+.multi .bub{border-radius:10px}
+.opt[aria-pressed=true]{border-color:var(--ink)}
+.opt[aria-pressed=true] .bub{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.opt.ok,.opt.miss{border-color:var(--ok);background:var(--okbg)}
+.opt.miss{border-style:dashed}
+.opt.ok .bub,.opt.miss .bub{background:var(--ok);border-color:var(--ok);color:var(--card)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.bad .bub{background:var(--bad);border-color:var(--bad);color:var(--card)}
+.opt.dim>span{opacity:.5}
+.done .opt{cursor:default}
+.tag{display:block;font-style:normal;font-size:13px;font-weight:700;color:var(--ok);margin-top:2px}
+.fb{margin-top:16px;background:var(--card);color:var(--ink);border-radius:16px;padding:16px 16px 4px;border-left:6px solid var(--ok);animation:rise .28s ease-out}
+.fb.no{border-left-color:var(--bad)}
+.fbh{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-weight:700;font-size:17px;color:var(--ok)}
+.fb.no .fbh{color:var(--bad)}
+.exp{margin:0;white-space:pre-line}
+.fbx{display:flex;flex-wrap:wrap;gap:0 20px}
+.more{margin:2px 0 12px;padding:12px 14px;background:var(--card2);border-radius:12px;white-space:pre-line;font-size:15.5px}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fb{animation:none}}
+/* resultaat */
+.res{display:grid;grid-template-columns:128px minmax(0,1fr);gap:18px;align-items:center;padding:30px max(18px,4vw) 22px}
+.ring{width:128px;height:128px}
+.res h1{font-size:clamp(30px,8vw,44px)}
+.res p{margin:8px 0 0;color:var(--onm)}
+.res .eb{margin:0 0 6px;color:var(--sky);font-weight:600;font-size:15px}
+.card{background:var(--card);color:var(--ink);border-radius:20px;padding:4px 18px 10px;margin:0 max(18px,4vw) 12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .meter{grid-column:1/3;height:6px}
+.row .n{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wr{border-bottom:1px solid var(--line)}
+.wr:last-child{border-bottom:0}
+.wr summary{cursor:pointer;padding:12px 0;font-weight:500;line-height:1.4;list-style-position:outside;margin-left:18px}
+.wr p{margin:0 0 10px}
+.wr pre.code{margin:0 0 12px}
+.lab{display:block;font-size:13px;font-weight:700}
+.lab.ok{color:var(--ok)}.lab.bad{color:var(--bad)}
+/* dialoog en melding */
+.dlg{position:fixed;inset:0;background:rgba(3,14,26,.62);display:grid;place-items:end center;padding:16px;z-index:10}
+.dlgc{background:var(--card);color:var(--ink);border-radius:22px;padding:22px 20px 20px;width:min(100%,460px)}
+.dlgc h3{margin:0 0 6px;font-size:20px}
+.dlgc p{margin:0 0 18px;color:var(--mute)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 32px);background:#fff;color:#0a2540;padding:11px 16px;border-radius:12px;font-size:15px;font-weight:600;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.35);z-index:11}
+.toast[hidden]{display:none}
+@media (min-width:700px){.dlg{place-items:center}}
+</style>
+</head>
+<body>
+<div id="app" class="app"><header class="top"><h1>Kennistoets</h1><p class="sub">Vragen laden…</p></header></div>
+<script>
+{
+const COURSES=[
+ {id:'cyber',file:'data/cyber.json',name:'Cybersecurity',sp:3,exam:'2027-01-05',when:'5 jan'},
+ {id:'ra',file:'data/ra.json',name:'Requirements Analysis',sp:4,exam:'2027-01-15',when:'15 jan'},
+ {id:'cf',file:'data/cf.json',name:'Computer Fundamentals',sp:4,exam:'2027-01-26',when:'26 jan'},
+ {id:'rdbdw',file:'data/rdbdw.json',name:'Relational Databases & Datawarehousing',short:'RDB&DW',sp:4,exam:null,when:'2e zit'}
+];
+const L='ABCDEF';
+const sv=(d,w=3)=>`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ICON={ok:sv('M5 12.5l4.3 4.3L19 7.2'),no:sv('M7 7l10 10M17 7 7 17'),x:sv('M6 6l12 12M18 6 6 18',2.2),back:sv('M15 5l-7 7 7 7',2.4)};
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/`([^`\n]+)`/g,'<code>$1</code>');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const course=id=>COURSES.find(c=>c.id===id);
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
+
+const bank={},prog={},dirty={},busy={},timer={};
+let view='home',cid=null,quiz=null,dialog=false,sampleFn=null,remote=null,sync='local',lastPull=0,tt=0;
+
+/* ---------- voortgang: per vraag [gezien, juist, reeks, laatst, laatstJuist] ---------- */
+function clean(p){
+ const o={q:{},hist:[],r:0};if(!p||typeof p!=='object')return o;
+ o.r=Number(p.r)||0;
+ if(p.q&&typeof p.q==='object')for(const[k,v]of Object.entries(p.q))if(Array.isArray(v)&&v.length===5&&v.every(n=>typeof n==='number'))o.q[k]=v;
+ if(Array.isArray(p.hist))o.hist=p.hist.filter(h=>h&&typeof h.t==='number'&&typeof h.n==='number'&&typeof h.ok==='number').slice(-30);
+ return o}
+const P=id=>prog[id]||(prog[id]=clean(LS.get('kt:p:'+id)));
+function merge(a,b){
+ const r=Math.max(a.r,b.r),q={};
+ for(const s of[a.q,b.q])for(const[k,v]of Object.entries(s))if(v[3]>=r&&(!q[k]||v[3]>q[k][3]))q[k]=v;
+ const seen=new Set(),hist=[];
+ for(const h of[...a.hist,...b.hist])if(h.t>=r&&!seen.has(h.t)){seen.add(h.t);hist.push(h)}
+ hist.sort((x,y)=>x.t-y.t);return{q,hist:hist.slice(-30),r}}
+function save(id){LS.set('kt:p:'+id,P(id));if(!remote)return;dirty[id]=1;clearTimeout(timer[id]);timer[id]=setTimeout(()=>flush(id),1200)}
+async function flush(id,retry){
+ if(!remote||!dirty[id]||busy[id])return;dirty[id]=0;busy[id]=1;
+ try{await remote.doc(id).set(P(id))}catch(e){
+  const c=e&&e.code;
+  if((c==='unavailable'||c==='resource_exhausted')&&!retry){busy[id]=0;dirty[id]=1;setTimeout(()=>flush(id,1),1500+Math.random()*2000);return}
+  if(['revoked','not_granted','invalid_argument','capability_disabled','capability_removed'].includes(c)){remote=null;sync='local';if(view!=='quiz')render()}}
+ busy[id]=0;if(dirty[id])timer[id]=setTimeout(()=>flush(id),1200)}
+async function pull(){
+ if(!remote)return;lastPull=Date.now();let t;
+ try{await Promise.race([Promise.all(COURSES.map(async c=>{
+   const s=await remote.doc(c.id).get(),r=clean(s.exists?s.data():null),m=merge(P(c.id),r);
+   prog[c.id]=m;LS.set('kt:p:'+c.id,m);
+   if(JSON.stringify(m)!==JSON.stringify(r)&&(m.r||m.hist.length||Object.keys(m.q).length)){dirty[c.id]=1;flush(c.id)}})),
+  new Promise((_,j)=>{t=setTimeout(()=>j({code:'timeout'}),10000)})]);sync='sync'}catch(e){sync=remote?'off':'local'}
+ clearTimeout(t);if(view!=='quiz')render()}
+
+/* ---------- vragen ---------- */
+async function load(c){
+ try{const r=await fetch(c.file,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);const raw=await r.json();
+  const qs=(Array.isArray(raw)?raw:[]).filter(q=>q&&q.id&&q.q&&Array.isArray(q.opts)&&Array.isArray(q.ans)&&q.ans.length&&q.ans.every(a=>a>=0&&a<q.opts.length));
+  bank[c.id]={qs,chs:[...new Set(qs.map(q=>q.ch))]}}catch(e){bank[c.id]={qs:[],chs:[],err:1}}
+ if(view!=='quiz')render()}
+function st(id,ch){const b=bank[id],p=P(id).q;let n=0,m=0,s=0,w=0;if(b)for(const q of b.qs){if(ch!=null&&q.ch!==ch)continue;n++;const e=p[q.id];if(!e)continue;s++;if(e[2]>=2)m++;if(!e[4])w++}return{n,m,s,w}}
+const lastScore=id=>{const h=P(id).hist.at(-1);return h?Math.round(h.ok/h.n*100):null};
+function days(iso){if(!iso)return null;const[y,m,d]=iso.split('-').map(Number),t=new Date();return Math.round((new Date(y,m-1,d)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)}
+function exam(c){const d=days(c.exam);if(d==null)return{t:c.when,hot:0};if(d<0)return{t:'examen voorbij',hot:0};return{t:d===0?'examen vandaag':d===1?'examen morgen':`examen ${c.when} · nog ${d} dagen`,hot:d<=14}}
+const meter=s=>`<span class="meter" role="img" aria-label="${s.m} van ${s.n} beheerst"><i style="width:${s.n?s.m/s.n*100:0}%"></i><i style="width:${s.n?(s.s-s.m)/s.n*100:0}%"></i></span>`;
+const pref=id=>LS.get('kt:s:'+id)||{};
+function setPref(id,k,v){const p=pref(id);p[k]=v;LS.set('kt:s:'+id,p)}
+const chosen=id=>{const off=pref(id).off||[];return bank[id].chs.filter(ch=>!off.includes(ch))};
+function modeOf(id){const m=pref(id).mode||'smart';return m==='wrong'&&!st(id).w?'smart':m}
+function pool(id,all,mode){const on=new Set(all?bank[id].chs:chosen(id)),pr=P(id).q;let qs=bank[id].qs.filter(q=>on.has(q.ch));if(mode==='wrong')qs=qs.filter(q=>pr[q.id]&&!pr[q.id][4]);return qs}
+function pick(id,o={}){
+ const p=pref(id),mode=o.mode||modeOf(id),n=o.n??p.n??10,pr=P(id).q;let qs=pool(id,o.all,mode);
+ if(mode==='smart'){const rk=q=>{const e=pr[q.id];return!e?1:!e[4]?0:e[2]<2?2:3};qs=shuffle(qs).sort((a,b)=>rk(a)-rk(b)||(rk(a)===3?pr[a.id][3]-pr[b.id][3]:0))}else qs=shuffle(qs);
+ return shuffle(n?qs.slice(0,n):qs)}
+
+/* ---------- schermen ---------- */
+function home(){
+ const list=COURSES.map(c=>({c,d:days(c.exam)})).sort((a,b)=>(a.d==null||a.d<0?1e4:a.d)-(b.d==null||b.d<0?1e4:b.d));
+ const fi=list.findIndex(x=>x.d!=null&&x.d>=0&&!x.c.soon);
+ const syncTxt=sync==='sync'?'Voortgang gesynchroniseerd tussen je toestellen':sync==='off'?'Synchronisatie niet bereikbaar, je voortgang staat op dit toestel':'Voortgang bewaard op dit toestel';
+ return `<header class="top"><h1>Kennistoets</h1><p class="sub">Oefen per vak. Wat je fout had, komt vanzelf terug.</p></header>
+ <main class="list">${list.map((x,i)=>strip(x.c,i===fi)).join('')}</main>
+ <footer class="foot"><p><span class="dot${sync==='sync'?' on':''}"></span>${syncTxt}</p><p>Vragen opgesteld en nagekeken door Claude op basis van het cursusmateriaal. Twijfel je aan een antwoord, kopieer dan de vraag en vraag het na.</p></footer>`}
+function strip(c,feat){
+ const b=bank[c.id],s=st(c.id),e=exam(c),ls=lastScore(c.id);
+ if(c.soon)return `<section class="strip soon"><span class="h2">${esc(c.name)}</span><span class="meta"><span class="chip">${esc(e.t)}</span><span>vragen worden nog nagekeken</span></span></section>`;
+ const info=!b?'vragen laden…':b.err?'vragen niet geladen':`${pl(b.qs.length,'vraag','vragen')} · ${pl(b.chs.length,'hoofdstuk','hoofdstukken')}`;
+ const body=`${feat?'<span class="kick">Volgende examen</span>':''}<span class="h2">${esc(c.name)}</span><span class="meta"><span class="chip${e.hot?' hot':''}">${esc(e.t)}</span><span>${info}</span></span>${meter(s)}<span class="mline"><span><b>${s.m}</b> van ${s.n} beheerst</span><span>${ls==null?'nog geen toets':'laatste toets '+ls+'%'}</span></span>`;
+ if(feat)return `<section class="strip feat">${body}<div class="acts"><button class="btn pri" id="q-${c.id}" data-quick="${c.id}"${b&&b.qs.length?'':' disabled'}>Snel 10 vragen</button><button class="btn sec" id="g-${c.id}" data-go="${c.id}">Hoofdstukken</button></div></section>`;
+ return `<button class="strip" id="g-${c.id}" data-go="${c.id}">${body}</button>`}
+function coursePage(){
+ const c=course(cid),b=bank[cid],e=exam(c),nav=`<nav class="nav"><button class="back" data-home>${ICON.back}Vakken</button></nav>`;
+ if(!b||b.err)return `${nav}<header class="hero"><h1>${esc(c.name)}</h1><p class="sub">${b?'De vragen voor dit vak konden niet geladen worden.':'Vragen laden…'}</p>${b?'<p><button class="btn pri" data-retry>Opnieuw proberen</button></p>':''}</header>`;
+ const s=st(cid),p=pref(cid),on=new Set(chosen(cid)),n=p.n??10,mode=modeOf(cid),cnt=pool(cid,false,mode).length,take=n?Math.min(n,cnt):cnt;
+ const notes={smart:'Eerst wat je fout had, dan nieuwe vragen, dan wat je nog niet zeker kent.',random:'De gekozen hoofdstukken in willekeurige volgorde.',wrong:'Alleen vragen die je de laatste keer fout had.'};
+ return `${nav}<header class="hero"><h1>${esc(c.name)}</h1><div class="meta"><span class="chip${e.hot?' hot':''}">${esc(e.t)}</span><span>${c.sp} studiepunten · ${pl(b.qs.length,'vraag','vragen')}</span></div>
+ <div class="stats"><div><b>${s.m}</b><span>beheerst</span></div><div><b>${s.s}</b><span>gezien</span></div><div><b>${s.w}</b><span>nu fout</span></div></div></header>
+ <section class="panel"><div class="sh"><h3>Hoofdstukken</h3><button class="link" id="all" data-all>${on.size===b.chs.length?'Niets':'Alles'} kiezen</button></div>
+ <div>${b.chs.map((ch,i)=>{const t=st(cid,ch);return `<button class="ch" id="ch${i}" data-ch="${i}" aria-pressed="${on.has(ch)}"><span class="box">${ICON.ok}</span><span class="cn">${esc(ch)}</span><span class="cc">${t.m}/${t.n}</span>${meter(t)}</button>`}).join('')}</div>
+ <h3>Aantal vragen</h3><div class="seg">${[10,20,40,0].map(v=>`<button id="n${v}" data-n="${v}" aria-pressed="${n===v}">${v||'Alle'}</button>`).join('')}</div>
+ <h3>Volgorde</h3><div class="seg">${[['smart','Slim'],['random','Willekeurig'],['wrong',`Fouten (${s.w})`]].map(([k,l])=>`<button id="m-${k}" data-mode="${k}" aria-pressed="${mode===k}"${k==='wrong'&&!s.w?' disabled':''}>${l}</button>`).join('')}</div>
+ <p class="note">${notes[mode]}</p><p><button class="link" data-reset>Voortgang van dit vak wissen</button></p></section>
+ <div class="bar onc"><button class="btn pri" id="start" data-start${take?'':' disabled'}>${take?`Start · ${take} ${take===1?'vraag':'vragen'}`:'Geen vragen in deze keuze'}</button></div>`}
+function quizPage(){
+ const q=quiz.list[quiz.i],c=course(quiz.id),o=quiz.ord[q.id],a=quiz.st,last=quiz.i===quiz.list.length-1;
+ const opt=(oi,k)=>{
+  let cls='',mark=q.type==='tf'?esc(q.opts[oi][0]):L[k];
+  if(a){const good=q.ans.includes(oi),mine=a.picked.includes(oi);cls=good?(mine?'ok':'miss'):mine?'bad':'dim';if(good)mark=ICON.ok;else if(mine)mark=ICON.no}
+  return `<button class="opt ${cls}" id="o${k}" data-o="${k}"${q.type==='multi'&&!a?` aria-pressed="${quiz.sel.has(oi)}"`:''}${a?' aria-disabled="true"':''}><span class="bub">${mark}</span><span>${fmt(q.opts[oi])}${cls==='miss'?'<em class="tag">juist antwoord</em>':''}</span></button>`};
+ const fb=a?`<div class="fb${a.ok?'':' no'}" role="status"><p class="fbh">${a.ok?ICON.ok+'Juist':ICON.no+(a.picked.length?'Niet juist':'Zo zit het')}</p><p class="exp">${fmt(q.exp)}</p>
+  <div class="fbx">${sampleFn?'<button class="link" id="more-btn" data-more>Meer uitleg van Claude</button>':''}<button class="link" id="copy" data-copy>Twijfel? Kopieer de vraag</button></div><p class="more" id="more"${quiz.more?'':' hidden'}>${esc(quiz.more||'')}</p></div>`:'';
+ const bar=a?`<button class="btn pri" id="next" data-next>${last?'Bekijk resultaat':'Volgende'}</button>`
+  :`<button class="btn sec" id="skip" data-skip>Weet ik niet</button>${q.type==='multi'?`<button class="btn pri" id="check" data-check${quiz.sel.size?'':' disabled'}>Controleer</button>`:''}`;
+ return `<header class="qtop"><button class="x" id="quit" data-quit aria-label="Toets stoppen">${ICON.x}</button><span class="qc">${esc(c.short||c.name)}</span><span class="qn">${quiz.i+1} / ${quiz.list.length}</span></header>
+ <div class="prog"><i style="width:${(quiz.i+(a?1:0))/quiz.list.length*100}%"></i></div>
+ <main class="pad qbody"><p class="chl">${esc(q.ch)}</p><h2 class="qq">${fmt(q.q)}</h2>${q.code?`<pre class="code"><code>${esc(q.code)}</code></pre>`:''}${q.type==='multi'&&!a?'<p class="hint">Meerdere antwoorden zijn juist. Duid ze allemaal aan.</p>':''}
+ <div class="opts ${q.type}${a?' done':''}" role="group" aria-label="Antwoorden">${o.map(opt).join('')}</div>${fb}</main><div class="bar">${bar}</div>`}
+function donePage(){
+ const c=course(quiz.id),log=quiz.log,n=log.length,ok=log.filter(x=>x.ok).length,pct=Math.round(ok/n*100),wrong=log.filter(x=>!x.ok),by=new Map();
+ for(const x of log){const r=by.get(x.q.ch)||{n:0,m:0,s:0};r.n++;if(x.ok){r.m++;r.s++}by.set(x.q.ch,r)}
+ const R=52,C=2*Math.PI*R;
+ const ring=`<svg class="ring" viewBox="0 0 128 128" role="img" aria-label="${pct}% juist"><circle cx="64" cy="64" r="${R}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/>${pct?`<circle cx="64" cy="64" r="${R}" fill="none" stroke="#8fd3ff" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C*pct/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 64 64)"/>`:''}<text x="64" y="73" text-anchor="middle" font-size="28" font-weight="300" fill="#fff">${pct}%</text></svg>`;
+ const ans=(x,arr)=>arr.map(i=>fmt(x.q.opts[i])).join('<br>');
+ return `<header class="res">${ring}<div><p class="eb">${esc(c.short||c.name)}</p><h1>${ok} van ${n} juist</h1><p>${wrong.length?`${pl(wrong.length,'vraag','vragen')} om te herhalen`:'Alles juist.'}</p></div></header>
+ <section class="card"><h3>Per hoofdstuk</h3>${[...by].sort((x,y)=>bank[quiz.id].chs.indexOf(x[0])-bank[quiz.id].chs.indexOf(y[0])).map(([ch,r])=>`<div class="row"><span>${esc(ch)}</span><span class="n">${r.m}/${r.n}</span>${meter(r)}</div>`).join('')}</section>
+ ${wrong.length?`<section class="card"><h3>Om te herhalen</h3>${wrong.map(x=>`<details class="wr"><summary>${fmt(x.q.q)}</summary>${x.q.code?`<pre class="code"><code>${esc(x.q.code)}</code></pre>`:''}<p><span class="lab bad">Jouw antwoord</span>${x.picked.length?ans(x,x.picked):'geen (weet ik niet)'}</p><p><span class="lab ok">Juist</span>${ans(x,x.q.ans)}</p><p class="exp">${fmt(x.q.exp)}</p></details>`).join('')}</section>`:''}
+ <div class="bar">${wrong.length?'<button class="btn pri" id="redo" data-redo>Fouten opnieuw</button>':''}<button class="btn ${wrong.length?'sec':'pri'}" id="again" data-again>Nieuwe toets</button></div>
+ <p class="foot center"><button class="link gl" data-home>Terug naar vakken</button></p>`}
+const dlg=()=>`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div class="dlgc"><h3 id="dlgt">Voortgang wissen?</h3><p>Je resultaten voor ${esc(course(cid).name)} worden gewist, ook op je andere toestellen. Dat kan je niet ongedaan maken.</p><div class="acts"><button class="btn sec" id="dno" data-cancel>Annuleren</button><button class="btn dng" data-wipe>Wissen</button></div></div></div>`;
+function render(){
+ const fid=document.activeElement&&document.activeElement.id;
+ app.innerHTML=(view==='home'?home():view==='course'?coursePage():view==='quiz'?quizPage():donePage())+(dialog?dlg():'');
+ const el=dialog?document.getElementById('dno'):fid&&document.getElementById(fid);if(el)el.focus({preventScroll:true})}
+const PWA=true;let guard=false,skipPop=false;
+const go=v=>{view=v;render();scrollTo(0,0);if(!PWA)return;if(v!=='home'&&!guard){history.pushState({kt:1},'');guard=true}else if(v==='home'&&guard){guard=false;skipPop=true;history.back()}};
+
+/* ---------- toets ---------- */
+function startQuiz(id,list){
+ if(!list.length)return;quiz={id,list,i:0,sel:new Set(),st:null,log:[],ord:{},ac:null,more:null};
+ for(const q of list)quiz.ord[q.id]=q.type==='tf'?q.opts.map((_,i)=>i):shuffle(q.opts.map((_,i)=>i));go('quiz')}
+function choose(k){
+ if(!quiz||quiz.st)return;const q=quiz.list[quiz.i],oi=quiz.ord[q.id][k];if(oi==null)return;
+ if(q.type==='multi'){quiz.sel.has(oi)?quiz.sel.delete(oi):quiz.sel.add(oi);render()}else answer([oi])}
+function answer(picked){
+ const q=quiz.list[quiz.i],ok=picked.length===q.ans.length&&q.ans.every(x=>picked.includes(x));
+ quiz.st={picked,ok};quiz.log.push({q,picked,ok});
+ const p=P(quiz.id),e=p.q[q.id]||[0,0,0,0,0];p.q[q.id]=[e[0]+1,e[1]+(ok?1:0),ok?e[2]+1:0,Date.now(),ok?1:0];save(quiz.id);
+ render();requestAnimationFrame(()=>{app.querySelector('.fb')?.scrollIntoView({block:'nearest',behavior:reduce()?'auto':'smooth'});document.getElementById('next')?.focus({preventScroll:true})})}
+function next(){quiz.ac?.abort();if(quiz.i>=quiz.list.length-1)return finish();quiz.i++;quiz.sel=new Set();quiz.st=null;quiz.more=null;go('quiz')}
+function finish(){
+ quiz.ac?.abort();const n=quiz.log.length;cid=quiz.id;
+ if(n){const p=P(quiz.id);p.hist.push({t:Date.now(),n,ok:quiz.log.filter(x=>x.ok).length});p.hist=p.hist.slice(-30);save(quiz.id)}
+ go(n?'done':'course')}
+async function explain(){
+ if(!sampleFn||!quiz||!quiz.st)return;const q=quiz.list[quiz.i],c=course(quiz.id),a=quiz.st,o=quiz.ord[q.id];
+ quiz.ac?.abort();const ac=new AbortController();quiz.ac=ac;
+ const show=t=>{quiz.more=t;const b=document.getElementById('more');if(b){b.hidden=false;b.textContent=t}};show('Claude denkt na…');
+ const opts=o.map((oi,k)=>`${L[k]}. ${q.opts[oi]}${q.ans.includes(oi)?'  (juist volgens de sleutel)':''}`).join('\n');
+ const mine=a.picked.length?a.picked.map(oi=>L[o.indexOf(oi)]).join(', '):'geen antwoord (weet ik niet)';
+ const prompt=`Je bent een geduldige studiecoach voor een student Toegepaste Informatica aan HOGENT die oefent voor het vak ${c.name} (hoofdstuk: ${q.ch}).\n\nVraag: ${q.q}${q.code?`\nCode:\n${q.code}`:''}\n\nAntwoordopties:\n${opts}\n\nAntwoord van de student: ${mine}\nKorte uitleg uit de vragenbank: ${q.exp}\n\nLeg in het Nederlands, in hoogstens 150 woorden, het onderliggende concept uit zodat de student het echt begrijpt: waarom het juiste antwoord klopt en welke denkfout achter de andere opties zit. Geef een klein concreet voorbeeld als dat helpt. Schrijf gewone tekst zonder markdown, kopjes of opsommingstekens. Denk je dat de antwoordsleutel fout is, zeg dat dan eerlijk en leg uit waarom.`;
+ const tidy=t=>String(t||'').replace(/\*\*|__|^#+\s*/gm,'');
+ try{const r=await sampleFn(prompt,{signal:ac.signal,onText:({text})=>{if(!ac.signal.aborted)show(tidy(text))}});if(!ac.signal.aborted)show(tidy(r.text))}
+ catch(e){if(ac.signal.aborted)return;const k=e&&e.code;if(k==='not_granted'){sampleFn=null;show('Uitleg door Claude is hier niet beschikbaar.')}else show(k==='rate_limited'?'Even te veel aanvragen na elkaar. Probeer het straks opnieuw.':'Uitleg ophalen lukte niet.')}}
+function toast(m){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true},2800)}
+async function copyQ(){
+ const q=quiz.list[quiz.i];const txt=`Kennistoets, ${course(quiz.id).name}, vraag ${q.id}\n${q.q}${q.code?'\n'+q.code:''}\n${q.opts.map((o,i)=>(q.ans.includes(i)?'[juist] ':'[ ] ')+o).join('\n')}\nUitleg: ${q.exp}`;
+ try{await navigator.clipboard.writeText(txt);toast('Gekopieerd. Plak de vraag in een chat met Claude om ze na te vragen.')}catch(e){toast('Kopiëren lukte hier niet.')}}
+
+/* ---------- invoer ---------- */
+app.addEventListener('click',ev=>{
+ if(ev.target.classList.contains('dlg')){dialog=false;render();return}
+ const t=ev.target.closest('button');if(!t||t.disabled)return;const d=t.dataset;
+ if('home'in d)go('home');
+ else if('go'in d){cid=d.go;go('course')}
+ else if('quick'in d)startQuiz(d.quick,pick(d.quick,{n:10,mode:'smart',all:true}));
+ else if('retry'in d){const c=course(cid);delete bank[c.id];render();load(c)}
+ else if('ch'in d){const ch=bank[cid].chs[+d.ch],off=new Set(pref(cid).off||[]);off.has(ch)?off.delete(ch):off.add(ch);setPref(cid,'off',[...off]);render()}
+ else if('all'in d){setPref(cid,'off',chosen(cid).length===bank[cid].chs.length?[...bank[cid].chs]:[]);render()}
+ else if('n'in d){setPref(cid,'n',+d.n);render()}
+ else if('mode'in d){setPref(cid,'mode',d.mode);render()}
+ else if('start'in d)startQuiz(cid,pick(cid));
+ else if('o'in d)choose(+d.o);
+ else if('check'in d){if(quiz.sel.size)answer([...quiz.sel])}
+ else if('skip'in d)answer([]);
+ else if('next'in d)next();
+ else if('quit'in d)finish();
+ else if('more'in d)explain();
+ else if('copy'in d)copyQ();
+ else if('redo'in d)startQuiz(quiz.id,shuffle(quiz.log.filter(x=>!x.ok).map(x=>x.q)));
+ else if('again'in d){cid=quiz.id;go('course')}
+ else if('reset'in d){dialog=true;render()}
+ else if('cancel'in d){dialog=false;render()}
+ else if('wipe'in d){prog[cid]={q:{},hist:[],r:Date.now()};save(cid);dialog=false;render();toast('Voortgang gewist.')}
+});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(dialog){if(e.key==='Escape'){dialog=false;render()}return}
+ if(view!=='quiz'||!quiz)return;
+ const q=quiz.list[quiz.i],k=e.key.toLowerCase();
+ if(e.key==='Escape'){finish();return}
+ if(!quiz.st){const idx=q.type==='tf'?{j:0,f:1,1:0,2:1}[k]:'abcdef'.indexOf(k)>=0?'abcdef'.indexOf(k):'123456'.indexOf(k);
+  if(idx!=null&&idx>=0&&idx<q.opts.length){e.preventDefault();choose(idx);return}}
+ if(e.key==='Enter'&&!e.target.closest('button')){e.preventDefault();if(quiz.st)next();else if(q.type==='multi'&&quiz.sel.size)answer([...quiz.sel])}
+});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){for(const c of COURSES)if(dirty[c.id]){clearTimeout(timer[c.id]);flush(c.id)}}
+ else if(remote&&Date.now()-lastPull>60000)pull()});
+
+render();
+COURSES.filter(c=>!c.soon).forEach(load);
+if(PWA){
+ addEventListener('popstate',()=>{if(skipPop){skipPop=false;return}guard=false;
+  if(dialog){dialog=false;render();history.pushState({kt:1},'');guard=true}else if(view==='quiz')finish();else if(view!=='home')go('home')});
+ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}
+(async()=>{try{
+ if(!window.claude||typeof window.claude.use!=='function')return;
+ const[db,user,smp]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('sample')]);
+ if(smp){sampleFn=smp;if(view==='quiz'&&quiz&&quiz.st)render()}
+ if(!db||!user)return;const uid=await user.id();if(!uid)return;
+ const col=db.collection('data/users/'+uid);remote={doc:id=>col.doc('p-'+id)};await pull()}catch(e){}})();
+}
+</script>
+</body>
+</html>
